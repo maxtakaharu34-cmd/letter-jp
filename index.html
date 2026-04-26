@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+<meta name="theme-color" content="#fce7f3" />
+<title>AIラブレター</title>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+P+One&family=Kosugi+Maru&family=Klee+One&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{font-family:"Kosugi Maru",system-ui,sans-serif;color:#3a0040;background:linear-gradient(180deg,#fce7f3,#fbb6ce);touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{display:flex;flex-direction:column;height:100dvh;padding:14px;gap:10px;max-width:480px;margin:0 auto}
+.title{font-family:"Mochiy Pop P One",sans-serif;font-size:24px;color:#fff;-webkit-text-stroke:2.5px #3a0040;paint-order:stroke fill;text-shadow:3px 3px 0 #ec4899;text-align:center;margin:6px 0}
+.input-card{background:#fff;border:3px solid #3a0040;border-radius:14px;padding:14px;box-shadow:3px 3px 0 #3a0040;display:flex;flex-direction:column;gap:8px}
+.input-card label{font-size:11px;font-weight:bold;color:#ec4899}
+.input-card input,.input-card select{background:#fff5f8;border:2px solid #3a0040;border-radius:8px;padding:10px;font-size:15px;font-family:inherit;width:100%}
+.go{background:#ec4899;color:#fff;border:3px solid #3a0040;padding:12px;font-family:"Mochiy Pop P One",sans-serif;font-size:14px;border-radius:12px;cursor:pointer;box-shadow:3px 3px 0 #3a0040}
+.go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #3a0040}
+.letter{flex:1;background:linear-gradient(180deg,#fff5f8,#fff);border:3px solid #3a0040;border-radius:14px;padding:20px;box-shadow:4px 4px 0 #3a0040;display:none;flex-direction:column;gap:12px;overflow-y:auto;font-family:"Klee One",serif;line-height:2;font-size:14px;background-image:repeating-linear-gradient(transparent,transparent 27px,#fce7f3 27px,#fce7f3 28px);position:relative}
+.letter.show{display:flex;animation:slideIn .5s}
+@keyframes slideIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.letter::before{content:'';position:absolute;top:8px;right:8px;width:28px;height:28px;background:#ec4899;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;text-align:center;line-height:28px}
+.letter::before{content:'💌'}
+.actions{display:flex;gap:8px}
+.actions button{flex:1;background:#fff;color:#3a0040;border:3px solid #3a0040;padding:10px;font-family:"Mochiy Pop P One",sans-serif;font-size:12px;border-radius:12px;cursor:pointer;box-shadow:2px 2px 0 #3a0040}
+.actions .share{background:#1da1f2;color:#fff}
+.actions button:disabled{opacity:.4}
+.note{font-size:9px;text-align:center;opacity:.6}
+</style>
+</head>
+<body>
+<div id="app">
+<h1 class="title">AIラブレター 💌</h1>
+<div class="input-card">
+  <label>相手の名前</label>
+  <input id="nm" type="text" placeholder="例: ◯◯さん" maxlength="20"/>
+  <label>相手の魅力（1つ）</label>
+  <input id="ch" type="text" placeholder="例: 笑顔" maxlength="30"/>
+  <label>トーン</label>
+  <select id="tn">
+    <option value="poetry">💗 ポエム</option>
+    <option value="straight">📣 直球</option>
+    <option value="cool">😎 大人</option>
+    <option value="funny">🤣 ふざけ</option>
+  </select>
+  <button class="go" id="btn-go">💌 ラブレターを書く</button>
+</div>
+<div class="letter" id="letter"></div>
+<div class="actions">
+  <button id="btn-copy" disabled>📋 コピー</button>
+  <button id="btn-share" class="share" disabled>🔗 シェア</button>
+</div>
+<div class="note">※ ジョーク用。本気の告白には自分の言葉も添えて。</div>
+</div>
+<script>
+(()=>{
+'use strict';
+const SHARE_URL='https://maxtakaharu34-cmd.github.io/letter-jp/';
+const TEMPLATES={
+poetry:[
+'{n}さんへ\n\n月明かりが照らす夜、ふと君を思います。\n君の{c}は、まるで星のようにきらめいて、僕の心を照らしてくれます。\n言葉では足りないほどの想いが、今、溢れています。\n\nずっと、君のそばにいたい。\nそれだけ。',
+'{n}さんへ\n\n春風が運ぶ花びらのように、君の{c}が僕の世界を彩りました。\n季節は巡っても、この想いだけは色褪せない。\n\nありがとう、君に出会えたこと。'
+],
+straight:[
+'{n}さんへ\n\n単刀直入に言います。\n君のことが好きです。\n{c}が忘れられません。\n\nもし良ければ、僕と付き合ってください。\n返事を待っています。'
+],
+cool:[
+'{n}さんへ\n\n君と過ごす時間は、いつも特別だ。\n君の{c}に、何度も心を奪われている。\n\n言葉は少なくていい。\n隣にいてくれるだけで、それで十分。\n\n大事にする。約束する。'
+],
+funny:[
+'{n}さんへ\n\nおい、聞いてくれ。\n君の{c}が反則だ。\nもう逃げられない。\n\n責任とって付き合ってくれ。\nLINE既読つけたら勝ち。',
+'{n}さんへ\n\n結論：好き。\n理由：{c}が天才。\n以上。\n\n返事は👍 or ❤ で。'
+]
+};
+const $=(id)=>document.getElementById(id);
+let last=null;
+function go(){
+  const nm=$('nm').value.trim()||'あなた';
+  const ch=$('ch').value.trim()||'素敵なところ';
+  const tn=$('tn').value;
+  const list=TEMPLATES[tn];
+  const tmpl=list[Math.floor(Math.random()*list.length)];
+  const text=tmpl.replace(/\{n\}/g,nm).replace(/\{c\}/g,ch);
+  $('letter').textContent=text;$('letter').classList.add('show');
+  $('btn-copy').disabled=false;$('btn-share').disabled=false;
+  last=text;fanfare();
+}
+let ac=null;const en=()=>{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+const beep=(f,d,t='triangle',g=.13)=>{const a=en();const o=a.createOscillator();const gn=a.createGain();o.type=t;o.frequency.value=f;gn.gain.value=g;gn.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.connect(gn).connect(a.destination);o.start();o.stop(a.currentTime+d)};
+const fanfare=()=>{[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*120))};
+$('btn-go').addEventListener('click',()=>{en();go()});
+$('btn-copy').addEventListener('click',async()=>{
+  if(!last)return;
+  try{await navigator.clipboard.writeText(last);if(window.SX)SX.success('コピーしました')}catch(_){}
+});
+$('btn-share').addEventListener('click',()=>{
+  if(!last)return;
+  const txt=`AIラブレターを書いてもらった💌\n${last.slice(0,80)}... #AIラブレター`;
+  window.open(`https://x.com/intent/post?text=${encodeURIComponent(txt)}&url=${encodeURIComponent(SHARE_URL)}`,'_blank','noopener,noreferrer');
+});
+})();
+</script>
+</body>
+</html>
